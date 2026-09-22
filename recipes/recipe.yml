@@ -27,15 +27,18 @@ modules:
       enabled:
         - set-zsh-default.service
 
-  - type: rpm-ostree
+  - type: dnf
     install:
-      - zsh
-      - gammastep
-      - rpi-imager
+      packages:
+        - zsh
+        - gammastep
+        - rpi-imager
+        - swayimg
 
     remove:
-      - firefox
-      - firefox-langpacks
+      packages:
+        - firefox
+        - firefox-langpacks
 
   - type: default-flatpaks
     configurations:
