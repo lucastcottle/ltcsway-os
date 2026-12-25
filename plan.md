@@ -80,7 +80,9 @@ It uses oo7 instead of GNOME Keyring and has no Firefox RPMs.
 The candidate policy requires a Sigstore signature for its repository. Its public key matches `cosign.pub`.
 These checks do not verify a published signature, a running desktop or an update.
 
-In disposable containers, a new account received Zsh and the dotfiles clone.
+Two fresh accounts received all 14 relative links across the eight Stow packages.
+Changing one account's `.zshrc` left the second account and `/etc/skel` unchanged.
+Fontconfig matched CommitMono for Foot, Rofi and Waybar.
 The shell helper changed a Bash account to Zsh and left a non-login account unchanged.
 Check the service at boot and test keyring access with existing credentials before migration.
 
@@ -100,7 +102,14 @@ Check the service at boot and test keyring access with existing credentials befo
 
 7. Record the verified digest and the GitHub Actions run.
 
-Use the verified digest for the smoke test. Do not use a moving tag.
+If the published digest identifies an index, get the Linux AMD64 manifest digest from that verified index:
+
+```sh
+skopeo inspect --raw "docker://ghcr.io/lucastcottle/ltcsway-os-next@$digest" |
+  jq -er '.manifests[] | select(.platform.os == "linux" and .platform.architecture == "amd64") | .digest'
+```
+
+Use the platform manifest digest for the smoke test. Do not use a moving tag.
 Stop if verification fails. Do not disable any verification checks.
 
 ### Host checks before the switch
@@ -149,7 +158,7 @@ Keep the recipe small. Do not copy Wayblue's full package list.
 | --- | --- |
 | Personal packages | Keep `zsh`, `gammastep`, `rpi-imager` and `swayimg`. |
 | Desktop | Include `rofi` and `grimshot`. Check the Sway launcher binding and the screenshot shortcuts. |
-| Fonts | Check that Rofi and Waybar can find CommitMono Nerd Font. Keep the existing user font installation if it works. |
+| Fonts | Install CommitMono Nerd Font for all users. Check the font in Foot, Rofi and Waybar. |
 | Development | Include `distrobox` and `stow`. Include Git for the dotfiles clone and `shadow-utils` for the Zsh scripts. |
 | AMD CPU and GPU | Check CPU microcode, AMD GPU firmware, Mesa Vulkan and hardware video decoding. |
 | USB Xbox controller | Use the Fedora kernel driver and `steam-devices` udev rules. |
@@ -157,12 +166,14 @@ Keep the recipe small. Do not copy Wayblue's full package list.
 
 - [x] Match the host's 11 user Flathub applications in `recipes/recipe-next.yml`. Keep the existing codec extension.
 - [x] Add a separate user service for the [Nuvio bundle](https://github.com/NuvioMedia/NuvioDesktop/releases/tag/0.1.39-alpha). Flathub does not list this application.
+- [x] Disable Flatpak setup notifications so installation can start before the notification service.
 - [ ] Verify all 12 applications with `flatpak list --user --app` on a fresh installation.
 - [ ] Check that `install-nuvio.service` skips an existing installation. Flathub does not update this standalone bundle.
 
 - [x] Run the DNF module before the scripts that need its packages.
 - [ ] Check the Zsh service on both a new account and an existing account.
-- [ ] Confirm that new accounts receive the dotfiles from `/etc/skel`. Do not overwrite existing home directories.
+- [x] Use Stow to create relative links in `/etc/skel` at build time. Leave existing home directories unchanged.
+- [ ] In a new VM account, check the desktop, Zsh prompt and audio settings without a manual Stow command.
 - [ ] Check whether the session needs Wayblue's keyring integration. Do not run two keyring services or two color temperature tools.
 
 The candidate installs `git-core` for the dotfiles clone and `shadow-utils` for `useradd` and `usermod`. It does not use `chsh`.
@@ -192,7 +203,7 @@ Use a new account in the VM. Do not add local RPM layers to the VM.
 
 ### Smoke test
 
-1. Use the candidate image digest from the Phase 2 signature check. Do not copy the digest from the booted deployment.
+1. Use the verified Linux AMD64 manifest digest. If Cosign verified an image index, select the Linux AMD64 manifest from that exact index.
 2. After boot, log in to Sway through SDDM.
 3. Wait for first-login Flatpak setup to finish.
 4. In a Sway terminal, run this command from the repository root. Replace the placeholder with the verified digest.
@@ -211,7 +222,7 @@ If Flatpak setup fails, check `journalctl --user -b -u user-flatpak-setup.servic
 ### Manual checks in the VM and on upgrade
 
 - [ ] Check boot, SDDM login and Sway startup. Start a terminal and confirm that it uses Zsh.
-- [ ] In the VM, confirm that the new account has the dotfiles clone in `~/repos/dotfiles`.
+- [ ] In a fresh VM account, confirm that `~/.zshrc` and `~/.config/sway/config.d/custom.conf` resolve under `~/repos/dotfiles`, not `/etc/skel`.
 - [ ] In the VM, open the required Flatpak applications, including Nuvio.
 - [ ] Confirm that `install-nuvio.service` skips an existing installation.
 - [ ] Before switching, check that the current image's container signature policy trusts the candidate repository with `cosign.pub`.

@@ -10,6 +10,9 @@ modules:
     install:
       packages:
         - zsh
+        - fzf
+        - zoxide
+        - bat
         - gammastep
         - rpi-imager
         - swayimg
@@ -24,6 +27,11 @@ modules:
         - flatpak
         - /usr/bin/curl
 
+  - type: fonts
+    fonts:
+      nerd-fonts:
+        - CommitMono
+
   - type: files
     files:
       - source: system
@@ -35,12 +43,15 @@ modules:
 
   - type: script
     scripts:
+      - install-starship.sh
       - clone-dotfiles.sh
-      - set-candidate-shell-default.sh
+      - setup-candidate-home.sh
 
   - type: default-flatpaks
     configurations:
       - scope: user
+        # First login can precede the desktop notification service.
+        notify: false
         install:
           - com.discordapp.Discord
           - com.github.johnfactotum.Foliate

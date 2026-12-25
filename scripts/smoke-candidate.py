@@ -20,6 +20,7 @@ SIGNED_REF = re.compile(
 RPMS = {
     "sway", "sddm", "waybar", "foot", "zsh", "gammastep", "rpi-imager",
     "swayimg", "rofi", "grimshot", "distrobox", "stow", "steam-devices",
+    "fzf", "zoxide", "bat",
 }
 APPS = {
     "com.discordapp.Discord",
@@ -76,7 +77,19 @@ def smoke(digest):
     firefox = {name for name in rpms if name == "firefox" or name.startswith("firefox-")}
     require(not firefox, "Unexpected Firefox RPMs: " + ", ".join(sorted(firefox)))
     require(pwd.getpwuid(uid).pw_shell == "/usr/bin/zsh", "This account does not use Zsh as its login shell.")
-    require(Path("/etc/skel/repos/dotfiles/.git").is_dir(), "The dotfiles clone is missing from /etc/skel.")
+    skel = Path("/etc/skel")
+    repo = skel / "repos/dotfiles"
+    require((repo / ".git").is_dir(), "The dotfiles clone is missing from /etc/skel.")
+    for name in (".zshrc", ".config/sway/config.d/custom.conf", ".config/starship.toml"):
+        link = skel / name
+        require(
+            link.is_symlink() and not link.readlink().is_absolute()
+            and link.is_file() and link.resolve().is_relative_to(repo),
+            f"Expected a relative link to the dotfiles checkout: {link}.",
+        )
+    require(os.access("/usr/bin/starship", os.X_OK), "The Starship executable is missing.")
+    font = output("fc-match", "-f", "%{family}", "CommitMono Nerd Font")
+    require("CommitMono Nerd Font" in font, f"CommitMono Nerd Font is missing. Fontconfig selected {font}.")
     require(output("systemctl", "is-active", "sddm.service").strip() == "active", "SDDM is not active.")
     output("swaymsg", "-t", "get_version")
 
@@ -89,7 +102,7 @@ def smoke(digest):
 
 def main():
     parser = argparse.ArgumentParser(description="Check the booted candidate and this Sway user's setup.")
-    parser.add_argument("digest", help="candidate image digest from Phase 2 (sha256:…)")
+    parser.add_argument("digest", help="verified Linux AMD64 manifest digest, not the image index (sha256:…)")
     args = parser.parse_args()
     if not re.fullmatch(DIGEST, args.digest):
         parser.error("Use the Phase 2 image digest: sha256: followed by 64 lowercase hexadecimal digits.")
