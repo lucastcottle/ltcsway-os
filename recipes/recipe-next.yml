@@ -1,0 +1,72 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
+name: ltcsway-os-next
+description: Fedora Remix Sway migration candidate for ltcsway-os.
+base-image: quay.io/fedora-remix-atomic-desktops-preview/sway
+image-version: 45
+
+modules:
+  - type: dnf
+    install:
+      packages:
+        - zsh
+        - gammastep
+        - rpi-imager
+        - swayimg
+        - rofi
+        - grimshot
+        - distrobox
+        - stow
+        - steam-devices
+        - git-core
+        - shadow-utils
+        - rpm-ostree
+        - flatpak
+        - /usr/bin/curl
+
+  - type: files
+    files:
+      - source: system
+        destination: /
+      - source: candidate
+        destination: /
+      - source: nuvio
+        destination: /usr/lib/systemd/user
+
+  - type: script
+    scripts:
+      - clone-dotfiles.sh
+      - set-candidate-shell-default.sh
+
+  - type: default-flatpaks
+    configurations:
+      - scope: user
+        install:
+          - com.discordapp.Discord
+          - com.github.johnfactotum.Foliate
+          - com.onepassword.OnePassword
+          - com.spotify.Client
+          - com.stremio.Stremio
+          - com.transmissionbt.Transmission
+          - io.github.radiolamp.mangojuice
+          - io.mpv.Mpv
+          - net.davidotek.pupgui2
+          - org.gimp.GIMP
+          - org.mozilla.firefox
+          - org.freedesktop.Platform.codecs-extra
+
+  - type: systemd
+    system:
+      enabled:
+        - set-zsh-default.service
+        - rpm-ostreed-automatic.timer
+      masked:
+        - bootc-fetch-apply-updates.timer
+        - flatpak-system-update.timer
+    user:
+      enabled:
+        - flatpak-user-update.timer
+        # Nuvio ships a standalone bundle, not a Flathub app.
+        - install-nuvio.service
+
+  - type: signing

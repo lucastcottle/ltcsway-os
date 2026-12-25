@@ -1,0 +1,12 @@
+[Unit]
+Description=Set Zsh as the default shell for existing local accounts
+Before=display-manager.service
+ConditionPathExists=!/etc/.zsh-default-set
+AssertFileIsExecutable=/usr/bin/zsh
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash /usr/libexec/ltcsway-os-next/set-zsh-default
+
+[Install]
+WantedBy=multi-user.target
