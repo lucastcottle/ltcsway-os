@@ -1,0 +1,17 @@
+[Unit]
+Description=Install the Nuvio Flatpak bundle after Flathub setup
+After=user-flatpak-setup.service
+ConditionArchitecture=x86-64
+ConditionUser=!@system
+
+[Service]
+Type=oneshot
+ExecCondition=/usr/bin/sh -c '! flatpak info --user com.nuvio.media.desktop >/dev/null 2>&1'
+RuntimeDirectory=install-nuvio
+WorkingDirectory=%t/install-nuvio
+ExecStart=/usr/bin/curl --fail --location --silent --show-error --max-time 300 --output nuvio.flatpak https://github.com/NuvioMedia/NuvioDesktop/releases/download/0.1.39-alpha/Nuvio-Linux-x86_64-0.1.39-alpha.flatpak
+ExecStart=/usr/bin/sh -c 'echo "98a5ea3a032c45e4bdfbdc82ceb8d0ea06aeeb73842e4a7119eff3d39da04ef7  nuvio.flatpak" | sha256sum --check'
+ExecStart=/usr/bin/flatpak install --user --noninteractive --bundle nuvio.flatpak
+
+[Install]
+WantedBy=user-flatpak-setup.service

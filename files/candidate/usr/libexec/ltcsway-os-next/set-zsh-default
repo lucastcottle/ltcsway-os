@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Change only local regular accounts that still use Bash.
+users=$(awk -F: '$3 >= 1000 && $3 < 65534 && ($7 == "/bin/bash" || $7 == "/usr/bin/bash") {print $1}' /etc/passwd)
+while IFS= read -r user; do
+    [[ -n $user ]] || continue
+    /usr/sbin/usermod --shell /usr/bin/zsh -- "$user"
+done <<< "$users"
+
+touch /etc/.zsh-default-set

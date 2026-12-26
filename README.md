@@ -26,20 +26,25 @@ The image builds from [`recipe.yml`](./recipe.yml) using [BlueBuild](https://blu
 
 The base image is `ghcr.io/wayblueorg/sway`. This image layers on top of it.
 
-## First boot
+## First boot and dotfiles
 
-On the first boot after install or rebase:
+The image build clones the dotfiles into `/etc/skel/repos/dotfiles`. New accounts receive their own copy in `~/repos/dotfiles`.
+A rebase does not replace files in an existing home directory.
 
-1. The system sets zsh as the default shell for all users.
-2. The system clones my dotfiles into `~/repos/dotfiles`.
-3. Flatpak installs the applications listed above.
+The [Fedora 45 candidate](./recipes/recipe-next.yml) uses GNU Stow to create relative links in `/etc/skel`.
+New accounts get the Sway, Waybar, Rofi, Foot, Zsh, Starship, PipeWire and WirePlumber settings automatically.
+The first interactive Zsh session needs network access to download Zinit and plugins.
+The candidate does not include personal wallpapers or apply the development tools' dotfiles.
 
-To apply dotfiles manually:
+On the Wayblue image or an existing account, preview the desktop links with GNU Stow:
 
 ```bash
 cd ~/repos/dotfiles
-stow .
+stow -nv --no-folding -t "$HOME" sway waybar rofi foot
 ```
+
+Resolve any conflicts before you remove `-n` and repeat the command.
+Sign out and sign in again to restart the desktop with the new settings.
 
 ## Gaming
 

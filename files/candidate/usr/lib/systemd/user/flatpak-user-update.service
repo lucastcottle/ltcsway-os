@@ -1,0 +1,8 @@
+[Unit]
+Description=Update user Flatpaks
+After=user-flatpak-setup.service install-nuvio.service
+ConditionUser=!@system
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/flatpak update --user --noninteractive --assumeyes
