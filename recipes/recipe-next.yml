@@ -64,7 +64,9 @@ modules:
           - net.davidotek.pupgui2
           - org.gimp.GIMP
           - org.mozilla.firefox
-          - org.freedesktop.Platform.codecs-extra
+          # Flatpak cannot choose between these branches in noninteractive mode.
+          - org.freedesktop.Platform.codecs-extra//25.08-extra
+          - org.freedesktop.Platform.codecs-extra//26.08-extra
 
   - type: systemd
     system:
