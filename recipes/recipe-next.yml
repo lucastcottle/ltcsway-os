@@ -17,6 +17,7 @@ modules:
         - rpi-imager
         - swayimg
         - rofi
+        - papirus-icon-theme
         - grimshot
         - distrobox
         - stow
@@ -26,6 +27,10 @@ modules:
         - rpm-ostree
         - flatpak
         - /usr/bin/curl
+
+  - type: gschema-overrides
+    include:
+      - 90-ltcsway-desktop.gschema.override
 
   - type: fonts
     fonts:
